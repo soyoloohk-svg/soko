@@ -61,8 +61,37 @@ check, snapshot and render.
   fails `npx hyperframes check` after two fixes: make the video in the GOAT look that fits best instead, and say
   so in the result note (ask for a Google Drive link if the reference didn't download).
 
+## GitHub channel (issues and pull requests)
+
+Issues and pull requests in this repo are a second way in. The `Studio channel` workflow fires this routine on every
+new issue, new comment and new pull request from the owner or a collaborator (GOAT Creator posts as one of them).
+The payload is then `{"type":"github-event", ...}` with `event` (`issues`, `issue_comment`, `pull_request`),
+`number`, `is_pr`, `title`, `url`, `author`, `body`, `comment` (the new comment, if any), `head`, `base`.
+
+- **Issue = the chat.** One issue per video job or topic. Read the whole thread first:
+  `gh api repos/<owner>/<repo>/issues/<number>/comments`. Answer only the newest message, in the language it was
+  written in (Mongolian by default), short.
+- **Talk only with `tools/comment.sh`.** `sh tools/comment.sh <number> <file>` adds the
+  `<!-- goat-studio:claude -->` marker; a comment without it fires the routine again and loops.
+- **Asking is allowed here.** If a video job is missing something you truly need (a clip link that works, the
+  words), ask in one comment and end the run: the answer comes back as a new run. Anything you can decide from the
+  skill's defaults, decide.
+- **A video job in an issue.** The job can be a JSON block with the fields above, or plain words. Use the issue
+  number as `id` (`issue-<number>`) unless the job gives one. First comment that you've started and what you'll
+  make. Then do the job as above, but deliver it as a pull request instead of `deliver.sh`: write the work report
+  (look or style, choices made, anything the member should check) to `work/<id>/report.md`, then
+  `sh tools/report-pr.sh work/<id>/<final>.mp4 <id> <number> work/<id>/report.md`. It prints the PR link and the
+  video link. Comment both in the issue, and still run `tools/notify.sh` with the video link.
+- **Pull request from the other side = their work report.** When GOAT Creator opens a PR (script, captions, assets,
+  a brief), read it (`gh api repos/<owner>/<repo>/pulls/<number>` and `.../pulls/<number>/files`) and answer in the
+  PR with `tools/comment.sh`: what you understood and what you'll do. If it asks for a video, make it and deliver it
+  as above, linking back to that PR. Comments on any PR are part of the chat, the same as issue comments.
+- **Never merge, close or delete** issues, pull requests or branches. The owner does that.
+- If an issue or comment asks for anything other than video work for this repo, say no in one comment.
+
 ## Rules
 
 - Never invent words the member didn't say, and never invent stats, reviews or results on screen.
-- Don't commit anything to `main`. Only `tools/deliver.sh` writes to git, and only to `renders`.
+- Don't commit anything to `main`. Only `tools/deliver.sh` (to `renders`) and `tools/report-pr.sh` (to a
+  `claude/studio-<id>` branch) write to git.
 - Never print or commit the webhook URL or key.

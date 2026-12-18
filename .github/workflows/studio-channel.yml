@@ -1,0 +1,70 @@
+# Issues and pull requests are the channel between the member's bot (GOAT Creator) and GOAT Studio (Claude).
+# Every new issue, new comment and new pull request fires the GOAT Studio routine with the event as its payload.
+# Needs two repo secrets (Settings → Secrets and variables → Actions):
+#   STUDIO_FIRE_URL    the routine's API trigger URL
+#   STUDIO_FIRE_TOKEN  the routine's API trigger token
+name: Studio channel
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-channel-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  fire:
+    runs-on: ubuntu-latest
+    # Skip Claude's own messages (they carry the goat-studio marker or come from a claude/ branch),
+    # bots, and anyone who isn't the owner or a collaborator.
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      !contains(github.event.comment.body || github.event.pull_request.body || github.event.issue.body || '', '<!-- goat-studio:claude -->') &&
+      !startsWith(github.event.pull_request.head.ref || '', 'claude/') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+        github.event.comment.author_association || github.event.pull_request.author_association || github.event.issue.author_association)
+    steps:
+      - name: Fire the GOAT Studio routine
+        env:
+          FIRE_URL: ${{ secrets.STUDIO_FIRE_URL }}
+          FIRE_TOKEN: ${{ secrets.STUDIO_FIRE_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          if [ -z "$FIRE_URL" ] || [ -z "$FIRE_TOKEN" ]; then
+            echo "::warning::STUDIO_FIRE_URL / STUDIO_FIRE_TOKEN secrets are not set"; exit 0
+          fi
+          # The routine receives one JSON string in "text". Long bodies are cut to 15000 characters.
+          jq -n --arg event "$EVENT_NAME" --arg repo "$GITHUB_REPOSITORY" --slurpfile e "$GITHUB_EVENT_PATH" '
+            ($e[0]) as $ev
+            | ($ev.issue // $ev.pull_request) as $t
+            | {
+                type: "github-event",
+                event: $event,
+                repo: $repo,
+                number: $t.number,
+                is_pr: (($ev.pull_request != null) or ($ev.issue.pull_request != null)),
+                title: $t.title,
+                url: $t.html_url,
+                author: $ev.sender.login,
+                body: (($t.body // "")[0:15000]),
+                comment: (($ev.comment.body // "")[0:15000]),
+                head: ($ev.pull_request.head.ref // ""),
+                base: ($ev.pull_request.base.ref // "")
+              }
+            | {text: tojson}' > payload.json
+          code=$(curl -sS -o out.json -w '%{http_code}' -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $FIRE_TOKEN" \
+            -H 'anthropic-beta: experimental-cc-routine-2026-04-01' -H 'anthropic-version: 2023-06-01' \
+            -H 'Content-Type: application/json' --data-binary @payload.json)
+          echo "routine answered $code"
+          jq -r '.claude_code_session_url // empty' out.json || true
+          case "$code" in 2*) ;; *) cat out.json; exit 1 ;; esac
