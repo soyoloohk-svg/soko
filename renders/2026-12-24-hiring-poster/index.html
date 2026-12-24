@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>Ажлын байранд урьж байна</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("Inter.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "JetBrains Mono"; src: url("JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
+  :root {
+    --paper: #f3f0e8;
+    --surface: #fbfaf6;
+    --ink: #17231c;
+    --ink-2: #4b574f;
+    --ink-3: #7d867f;
+    --pine: #2d5a43;
+    --moss: #e3eadf;
+    --wood: #a8733f;
+    --line: rgba(23, 35, 28, 0.10);
+    --line-2: rgba(23, 35, 28, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #d9d5cb; }
+  body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  .poster {
+    position: relative; width: 1080px; height: 1350px; margin: 0 auto; overflow: hidden;
+    background: var(--paper); padding: 84px 84px 76px; display: flex; flex-direction: column;
+  }
+  /* tree rings, top right */
+  .rings { position: absolute; top: -260px; right: -260px; width: 760px; height: 760px; pointer-events: none; }
+  .rings circle { fill: none; stroke: var(--wood); }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: repeating-linear-gradient(90deg, rgba(23,35,28,.018) 0 1px, transparent 1px 9px); }
+
+  .top { position: relative; display: flex; align-items: center; gap: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 14px;
+    border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(23,35,28,.06);
+    font-size: 19px; font-weight: 500; color: var(--ink-2); letter-spacing: -0.005em; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pine); box-shadow: 0 0 0 4px rgba(45,90,67,.14); }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-feature-settings: normal; }
+  .chip .mono { font-size: 17px; color: var(--ink-3); }
+
+  h1 { position: relative; margin-top: 44px; font-size: 104px; line-height: 0.98; font-weight: 650;
+    letter-spacing: -0.045em; max-width: 860px; }
+  h1 span { color: var(--pine); }
+  .lede { position: relative; margin-top: 26px; font-size: 25px; line-height: 1.45; color: var(--ink-2); letter-spacing: -0.01em; }
+
+  .card { position: relative; margin-top: 48px; background: var(--surface); border-radius: 22px;
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(23,35,28,.05), 0 12px 32px -12px rgba(23,35,28,.12); padding: 6px 0; }
+  .row { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; min-height: 104px; padding: 0 32px 0 30px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .num { font-size: 18px; color: var(--ink-3); letter-spacing: 0.02em; }
+  .role { font-size: 31px; font-weight: 600; letter-spacing: -0.022em; line-height: 1.15; }
+  .note { margin-top: 5px; font-size: 20px; color: var(--ink-3); letter-spacing: -0.005em; font-weight: 450; }
+  .tag { height: 36px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center;
+    font-size: 18px; font-weight: 550; color: var(--pine); background: var(--moss); box-shadow: inset 0 0 0 1px rgba(45,90,67,.14); }
+
+  .foot { position: relative; margin-top: auto; display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  .box { border-radius: 20px; padding: 26px 30px 28px; }
+  .box.call { background: var(--ink); color: var(--paper); }
+  .box.addr { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .label { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .call .label { color: rgba(243,240,232,.55); }
+  .addr .label { color: var(--ink-3); }
+  .phone { margin-top: 14px; font-size: 60px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-feature-settings: "tnum"; }
+  .addr p { margin-top: 14px; font-size: 23px; line-height: 1.4; letter-spacing: -0.012em; color: var(--ink); font-weight: 500; }
+  .addr p .sub { color: var(--ink-2); font-weight: 450; }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <svg class="rings" viewBox="0 0 760 760" aria-hidden="true">
+      <g transform="translate(380 380)">
+        <circle r="40" stroke-opacity=".22" stroke-width="1.5"/>
+        <circle r="72" stroke-opacity=".20" stroke-width="1.2"/>
+        <circle r="98" stroke-opacity=".18" stroke-width="2"/>
+        <circle r="131" stroke-opacity=".17" stroke-width="1"/>
+        <circle r="159" stroke-opacity=".16" stroke-width="1.6"/>
+        <circle r="194" stroke-opacity=".15" stroke-width="1"/>
+        <circle r="222" stroke-opacity=".14" stroke-width="2.2"/>
+        <circle r="255" stroke-opacity=".12" stroke-width="1"/>
+        <circle r="287" stroke-opacity=".11" stroke-width="1.4"/>
+        <circle r="318" stroke-opacity=".10" stroke-width="1"/>
+        <circle r="352" stroke-opacity=".08" stroke-width="1.8"/>
+      </g>
+    </svg>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="top">
+      <span class="chip"><span class="dot"></span>Ажлын зар</span>
+      <span class="chip"><span class="mono">06</span>ажлын байр</span>
+    </div>
+
+    <h1>Ажлын байранд <span>урьж байна</span></h1>
+
+    <section class="card" aria-label="Ажлын байрууд">
+      <div class="row"><span class="num mono">01</span><div><div class="role">Модонд явах жолооч</div><div class="note">Хамтран ажиллах таатай нөхцөлтэй</div></div><span></span></div>
+      <div class="row"><span class="num mono">02</span><div><div class="role">Хөрөөчин</div><div class="note">Тайга хөрөөн дээр ажиллана</div></div><span></span></div>
+      <div class="row"><span class="num mono">03</span><div><div class="role">Жижиг дугуй хөрөөн дээр ажиллах</div></div><span></span></div>
+      <div class="row"><span class="num mono">04</span><div><div class="role">Модны туслах ажилчин</div></div><span class="tag">3 хүн</span></div>
+      <div class="row"><span class="num mono">05</span><div><div class="role">ХАБЭА</div></div><span></span></div>
+      <div class="row"><span class="num mono">06</span><div><div class="role">Харуул</div></div><span></span></div>
+    </section>
+
+    <footer class="foot">
+      <div class="box call">
+        <div class="label mono">Холбоо барих</div>
+        <div class="phone">91993779</div>
+      </div>
+      <div class="box addr">
+        <div class="label mono">Хаяг</div>
+        <p>Сэлэнгэ аймаг, Мандал сум<br><span class="sub">2-р баг, Ширхэнцэг гудамж 1 тоот</span></p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
